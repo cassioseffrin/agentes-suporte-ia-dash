@@ -95,6 +95,8 @@
     sparkle: '<svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12 2L9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61z"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>',
+    stop: '<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
     history: '<svg width="33" height="31" viewBox="0 0 33 31" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.5063 11.0772H23.3554M13.375 16.7229L23.3556 16.7229M10.5064 21.5L19.4646 21.5M24.8547 27.2726C27.3136 25.7263 29.2301 23.5286 30.3618 20.9572C31.4935 18.3859 31.7896 15.5565 31.2127 12.8268C30.6357 10.097 29.2117 7.58964 27.1205 5.62162C25.0294 3.65361 22.3651 2.31337 19.4646 1.7704C16.5641 1.22742 13.5576 1.5061 10.8254 2.57118C8.09319 3.63626 5.75792 5.43992 4.11492 7.75406C1.09687 12.0049 1.59681 16.2692 2.60968 18.9463C3.43858 21.1371 2.17978 23.8378 1.59687 25.8882C1.46773 26.3416 1.46771 26.8191 1.59681 27.2726C1.7259 27.7261 1.97957 28.1396 2.33231 28.4716C2.68505 28.8035 3.12443 29.0423 3.60628 29.1638C4.08813 29.2853 4.59548 29.2852 5.07732 29.1637C7.25594 28.6151 10.2409 27.1751 12.4535 28.2128C16.7246 30.2134 20.7267 29.8684 24.8547 27.2726Z" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     newChat: '<svg width="33" height="31" viewBox="0 0 33 31" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.5636 15.5574H23.4364M17 9.5V21.6149M24.8547 27.2726C27.3136 25.7263 29.2301 23.5286 30.3618 20.9572C31.4935 18.3859 31.7896 15.5565 31.2127 12.8268C30.6357 10.097 29.2117 7.58964 27.1205 5.62162C25.0294 3.65361 22.3651 2.31337 19.4646 1.7704C16.5641 1.22742 13.5576 1.5061 10.8254 2.57118C8.09319 3.63626 5.75792 5.43992 4.11492 7.75406C1.09687 12.0049 1.59681 16.2692 2.60968 18.9463C3.43858 21.1371 2.17978 23.8378 1.59687 25.8882C1.46773 26.3416 1.46771 26.8191 1.59681 27.2726C1.7259 27.7261 1.97957 28.1396 2.33231 28.4716C2.68505 28.8035 3.12443 29.0423 3.60628 29.1638C4.08813 29.2853 4.59548 29.2852 5.07732 29.1637C7.25594 28.6151 10.2409 27.1751 12.4535 28.2128C16.7246 30.2134 20.7267 29.8684 24.8547 27.2726Z" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     expand: '<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z"/></svg>',
@@ -274,6 +276,23 @@
       .send-btn:disabled { background: rgba(' + textRgb + ', 0.1); cursor: default; opacity: .5; }\
       .spinner-sm { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }\
       \
+      /* Microfone */\
+      .input-area { position: relative; }\
+      .mic-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(' + textRgb + ', 0.15); cursor: pointer; display: flex; align-items: center; justify-content: center; background: transparent; color: rgba(' + textRgb + ', 0.7); flex-shrink: 0; transition: background .2s, color .2s; }\
+      .mic-btn:hover:not(:disabled) { color: ' + ac + '; border-color: ' + ac + '; }\
+      .mic-btn:disabled { cursor: default; opacity: .5; }\
+      .mic-btn.recording { background: #e53935; border-color: #e53935; color: #fff; animation: micPulse 1.4s ease-in-out infinite; }\
+      .mic-btn .spinner-sm { border-color: rgba(' + textRgb + ', .2); border-top-color: ' + ac + '; }\
+      @keyframes micPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(229,57,53,.5); } 50% { box-shadow: 0 0 0 6px rgba(229,57,53,0); } }\
+      .rec-bar { flex: 1; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 12px; border: 1px solid rgba(229,57,53,.4); border-radius: 12px; background: ' + bodyBg + '; color: ' + text + '; font-size: 13px; }\
+      .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #e53935; animation: recBlink 1s step-start infinite; }\
+      @keyframes recBlink { 50% { opacity: 0; } }\
+      .rec-time { font-variant-numeric: tabular-nums; font-weight: 600; }\
+      .rec-label { flex: 1; color: rgba(' + textRgb + ', 0.6); font-size: 12px; }\
+      .rec-cancel { width: 28px; height: 28px; border: none; border-radius: 50%; background: transparent; color: rgba(' + textRgb + ', 0.6); cursor: pointer; display: flex; align-items: center; justify-content: center; }\
+      .rec-cancel:hover { background: rgba(' + textRgb + ', 0.08); color: ' + text + '; }\
+      .mic-toast { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 6px); padding: 8px 12px; border-radius: 8px; background: #333; color: #fff; font-size: 12px; line-height: 1.35; box-shadow: 0 4px 12px rgba(0,0,0,.2); z-index: 5; }\
+      \
       /* Footer */\
       .footer { background: ' + bg + '; border-top: 1px solid rgba(' + textRgb + ', 0.08); text-align: center; padding: 4px 12px; flex-shrink: 0; }\
       .footer-text { font-size: 11px; color: rgba(' + textRgb + ', 0.45); }\
@@ -357,6 +376,15 @@
       this._messages = [];
       this._input = '';
       this._isTyping = false;
+      // Microfone: 'idle' | 'recording' | 'transcribing'
+      this._recState = 'idle';
+      this._recorder = null;
+      this._recStream = null;
+      this._recChunks = [];
+      this._recTimer = null;
+      this._recStartedAt = 0;
+      this._recCancelled = false;
+      this._micToastTimer = null;
       this._statusText = '';
       this._streamingText = '';
       this._threadId = '';
@@ -447,6 +475,7 @@
 
     disconnectedCallback() {
       document.removeEventListener('visibilitychange', this._onVisibilityChange);
+      this._cancelRecordingSilently();
       if (this._receiptObserver) { this._receiptObserver.disconnect(); this._receiptObserver = null; }
       this._closeUserEvents();
     }
@@ -456,6 +485,8 @@
       if (forceScroll === undefined) forceScroll = false;
       var self = this;
       var s = this._shadow;
+      // Nunca deixar o microfone aberto com o chat fechado
+      if (!this._open && this._recState === 'recording') this._cancelRecordingSilently();
 
 
       var style = s.querySelector('style');
@@ -929,10 +960,37 @@
         inputArea.appendChild(sendBtn);
       }
 
+      var rs = this._recState;
+      if (this._micEnabled()) {
+        var recBar = inputArea.querySelector('.rec-bar');
+        var micBtn = inputArea.querySelector('.mic-btn');
+        if (!recBar) {
+          recBar = document.createElement('div');
+          recBar.className = 'rec-bar hidden';
+          recBar.innerHTML = '<span class="rec-dot"></span><span class="rec-time">0:00</span>' +
+            '<span class="rec-label">Gravando...</span>' +
+            '<button class="rec-cancel" title="Cancelar gravação">' + ICONS.close + '</button>';
+          recBar.querySelector('.rec-cancel').addEventListener('click', function () { self._stopRecording(true); });
+          inputArea.insertBefore(recBar, ta);
+        }
+        if (!micBtn) {
+          micBtn = document.createElement('button');
+          micBtn.className = 'mic-btn';
+          micBtn.addEventListener('click', function () { self._toggleMic(); });
+          inputArea.insertBefore(micBtn, sendBtn);
+        }
+        recBar.classList.toggle('hidden', rs !== 'recording');
+        ta.classList.toggle('hidden', rs === 'recording');
+        micBtn.classList.toggle('recording', rs === 'recording');
+        micBtn.disabled = this._isTyping || rs === 'transcribing';
+        micBtn.title = rs === 'recording' ? 'Parar e transcrever' : rs === 'transcribing' ? 'Transcrevendo...' : 'Gravar áudio';
+        micBtn.innerHTML = rs === 'recording' ? ICONS.stop : rs === 'transcribing' ? '<div class="spinner-sm"></div>' : ICONS.mic;
+      }
+
       ta.value = this._input;
-      ta.placeholder = this._isTyping ? 'Aguarde a resposta...' : 'Mensagem...';
-      ta.disabled = this._isTyping;
-      sendBtn.disabled = this._isTyping;
+      ta.placeholder = this._isTyping ? 'Aguarde a resposta...' : rs === 'transcribing' ? 'Transcrevendo áudio...' : 'Mensagem...';
+      ta.disabled = this._isTyping || rs === 'transcribing';
+      sendBtn.disabled = this._isTyping || rs !== 'idle';
       sendBtn.innerHTML = this._isTyping ? '<div class="spinner-sm"></div>' : ICONS.send;
 
       if (!this._isTyping) {
@@ -1180,6 +1238,179 @@
       if (json) h['Content-Type'] = 'application/json';
       if (this.apiKey) h['Authorization'] = 'Bearer ' + this.apiKey;
       return h;
+    }
+
+
+    /* ── Microfone / transcrição ───────────────────────────────── */
+
+    _micEnabled() {
+      if (this.getAttribute('enable-mic') === 'false') return false;
+      return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    }
+
+    _toggleMic() {
+      if (this._recState === 'idle') this._startRecording();
+      else if (this._recState === 'recording') this._stopRecording(false);
+    }
+
+    async _startRecording() {
+      if (this._isTyping || this._recState !== 'idle') return;
+      var self = this;
+      var stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch (e) {
+        var n = e && e.name;
+        if (n === 'NotAllowedError' || n === 'SecurityError') {
+          this._showMicToast('Permissão de microfone negada. Libere o acesso nas configurações do navegador.');
+        } else if (n === 'NotFoundError' || n === 'OverconstrainedError') {
+          this._showMicToast('Nenhum microfone encontrado neste dispositivo.');
+        } else {
+          this._showMicToast('Não foi possível acessar o microfone.');
+        }
+        return;
+      }
+
+      // Chrome/Edge/Firefox gravam webm/opus; Safari/iOS grava mp4 (AAC)
+      var mime = '';
+      var cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+      for (var i = 0; i < cands.length; i++) {
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(cands[i])) { mime = cands[i]; break; }
+      }
+
+      var rec;
+      try {
+        rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      } catch (e) {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        this._showMicToast('Seu navegador não suporta gravação de áudio.');
+        return;
+      }
+
+      this._recStream = stream;
+      this._recorder = rec;
+      this._recChunks = [];
+      this._recCancelled = false;
+
+      rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) self._recChunks.push(ev.data); };
+      rec.onstop = function () {
+        var chunks = self._recChunks;
+        var type = rec.mimeType || mime || 'audio/webm';
+        var cancelled = self._recCancelled;
+        self._releaseMic();
+        if (cancelled || !chunks.length) {
+          self._recState = 'idle';
+          self._render();
+          return;
+        }
+        self._transcribe(new Blob(chunks, { type: type }));
+      };
+
+      rec.start(250);
+      this._recState = 'recording';
+      this._recStartedAt = Date.now();
+      var MAX_SECS = 120;
+      this._recTimer = setInterval(function () {
+        var secs = Math.floor((Date.now() - self._recStartedAt) / 1000);
+        var el = self._shadow.querySelector('.rec-time');
+        if (el) el.textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+        if (secs >= MAX_SECS) self._stopRecording(false);
+      }, 250);
+      this._render();
+    }
+
+    _stopRecording(cancel) {
+      if (this._recState !== 'recording' || !this._recorder) return;
+      if (this._recTimer) { clearInterval(this._recTimer); this._recTimer = null; }
+      this._recCancelled = !!cancel;
+      if (!cancel && Date.now() - this._recStartedAt < 700) {
+        this._recCancelled = true;
+        this._showMicToast('Gravação muito curta. Clique no microfone, fale e clique novamente para parar.');
+      }
+      this._recState = this._recCancelled ? 'idle' : 'transcribing';
+      try {
+        this._recorder.stop(); // dispara onstop → _transcribe
+      } catch (e) {
+        this._releaseMic();
+        this._recState = 'idle';
+      }
+      this._render();
+    }
+
+    _cancelRecordingSilently() {
+      if (this._recState !== 'recording') return;
+      this._recCancelled = true;
+      this._recState = 'idle';
+      try { if (this._recorder) this._recorder.stop(); } catch (e) { }
+      this._releaseMic();
+    }
+
+    _releaseMic() {
+      if (this._recTimer) { clearInterval(this._recTimer); this._recTimer = null; }
+      if (this._recStream) this._recStream.getTracks().forEach(function (t) { t.stop(); });
+      this._recStream = null;
+      this._recorder = null;
+      this._recChunks = [];
+    }
+
+    async _transcribe(blob) {
+      var self = this;
+      var ext = /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
+      var fd = new FormData();
+      fd.append('file', blob, 'audio.' + ext);
+
+      this._recState = 'transcribing';
+      this._render();
+
+      var controller = new AbortController();
+      var timeout = setTimeout(function () { controller.abort(); }, 90 * 1000);
+      try {
+        var res = await fetch(this.apiUrl + '/transcribe?language=pt', {
+          method: 'POST',
+          headers: this._headers(false), // sem Content-Type: o browser define o boundary do multipart
+          body: fd,
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var data = await res.json();
+        var text = ((data && data.text) || '').trim();
+        if (!text) {
+          this._showMicToast('Não consegui entender o áudio. Tente falar novamente.');
+        } else {
+          var cur = this._input.replace(/\s+$/, '');
+          this._input = cur ? cur + ' ' + text : text;
+        }
+      } catch (e) {
+        console.error('[ChatIA Widget] Erro na transcrição:', e);
+        this._showMicToast(e && e.name === 'AbortError'
+          ? 'A transcrição demorou demais. Tente novamente.'
+          : 'Falha ao transcrever o áudio. Tente novamente.');
+      } finally {
+        clearTimeout(timeout);
+        this._recState = 'idle';
+        this._render();
+        // Ajusta altura do textarea e coloca o cursor no fim, para o usuário revisar antes de enviar
+        var ta = this._shadow.querySelector('.input-area textarea');
+        if (ta) {
+          ta.style.height = 'auto';
+          ta.style.height = Math.min(ta.scrollHeight, 72) + 'px';
+          setTimeout(function () { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; }, 120);
+        }
+      }
+    }
+
+    _showMicToast(msg) {
+      var area = this._shadow.querySelector('.input-area');
+      if (!area) return;
+      var toast = area.querySelector('.mic-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.className = 'mic-toast';
+        area.appendChild(toast);
+      }
+      toast.textContent = msg;
+      if (this._micToastTimer) clearTimeout(this._micToastTimer);
+      this._micToastTimer = setTimeout(function () { if (toast.parentNode) toast.remove(); }, 4500);
     }
 
     openChat() {
