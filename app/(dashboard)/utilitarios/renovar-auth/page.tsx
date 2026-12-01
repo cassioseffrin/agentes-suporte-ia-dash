@@ -46,11 +46,12 @@ interface ProfileStatus {
   cookies_count: number;
   expires_at: string | null;
   file_age_hours: number | null;
+  renewed_at?: string | null;
   message: string;
 }
 
 export default function RenovarAuthPage() {
-  const { t, tr } = useI18n();
+  const { t, tr, formatDateTime } = useI18n();
   const [profiles, setProfiles] = useState<ProfileStatus[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedProfile, setSelectedProfile] = useState<string | null>(null);
@@ -821,6 +822,19 @@ export default function RenovarAuthPage() {
                       }}
                     >
                       <span>🍪 {currentProfile.cookies_count} cookies</span>
+                      {currentProfile.renewed_at && (
+                        <span>
+                          {t("renewAuth.renewedAt", {
+                            date: formatDateTime(currentProfile.renewed_at, {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            }),
+                          })}
+                        </span>
+                      )}
                       {currentProfile.file_age_hours !== null && (
                         <span>{t("renewAuth.updatedAgo", { h: currentProfile.file_age_hours })}</span>
                       )}
