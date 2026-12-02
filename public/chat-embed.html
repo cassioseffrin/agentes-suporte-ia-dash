@@ -110,7 +110,9 @@
             '  box-shadow: none !important;' +
             '  animation: none !important;' +
             '}' +
-            '.fab { display: none !important; }';
+            '.fab { display: none !important; }' +
+            // Temporariamente desativado no embed Delphi: "Resolveu sua dúvida?" / "Não, falar com um atendente" (Bitrix24)
+            '.resolveu { display: none !important; }';
           shadow.appendChild(overrideStyle);
           return true;
         }
