@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teste · Atendimento humano</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #f0f4f8;
+      color: #1e293b;
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 0 0 4px;
+    }
+
+    p.sub {
+      margin: 0 0 20px;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      max-width: 900px;
+      background: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    input,
+    select {
+      font: inherit;
+      font-weight: 400;
+      padding: 7px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    .acoes {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font: inherit;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid #3b8de1;
+      background: #3b8de1;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button.sec {
+      background: #fff;
+      color: #3b8de1;
+    }
+
+    ol {
+      max-width: 900px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    code {
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+Estou testando a integracao do dashia com o webchat do bitrix, por favor manter esse ticket em aberto
+
+<body>
+  <h1>Teste do "Resolveu sua dúvida?" → Bitrix24</h1>
+  <p class="sub">Widget de <code>localhost:3000</code>, backend em <code>localhost:8000</code>. Os campos ficam salvos
+    neste navegador.</p>
+
+  <form id="cfg">
+    <label>CNPJ <input name="cnpj" value="07056528000121"></label>
+    <label>E-mail (vira o "Usuário" no Bitrix) <input name="email" value="suporte1@arpasistemas.com.br"></label>
+    <label>Nome <input name="nome" value="Cassio Seffrin"></label>
+    <label>Sistema (agent-name)
+      <select name="agent">
+        <option value="VIMBO">VIMBO → Vimbo</option>
+        <option value="CONTROL">CONTROL → Control</option>
+      </select>
+    </label>
+    <label>API URL <input name="api" value="http://localhost:8000"></label>
+    <label>API key (BACKEND_API_KEY do .env) <input name="key" type="password" value=""></label>
+    <div class="acoes">
+      <button type="submit">Aplicar e abrir o assistente</button>
+      <button type="button" class="sec" id="limpar">Limpar cookies do Bitrix e recarregar</button>
+    </div>
+  </form>
+
+  <ol>
+    <li>Faça uma pergunta ao assistente e espere a resposta.</li>
+    <li>Clique em <b>Não, falar com um atendente</b>: o painel da IA fecha e o Canal Aberto abre no mesmo canto.</li>
+    <li>No Bitrix24, confira o cartão "Dados recebidos" (inclui <code>Pergunta</code> e <code>Thread IA</code>) e se a
+      pergunta chegou como mensagem.</li>
+    <li>Cenários: troque o e-mail para outra conversa (cenário 2) ou o sistema (cenário 3). Trocar de identidade exige
+      recarregar a página, porque o Bitrix carrega uma vez só.</li>
+  </ol>
+
+  <script src="http://localhost:3000/chat-ia-widget.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById('cfg');
+      var KEY = 'teste-atendimento-humano';
+      var CAMPOS = ['cnpj', 'email', 'nome', 'agent', 'api', 'key'];
+      function ler() {
+        var v = {};
+        CAMPOS.forEach(function (k) { v[k] = form.elements[k].value.trim(); });
+        return v;
+      }
+      // Valores do HTML. Se mudarem no arquivo, eles vencem o que ficou salvo no navegador.
+      var padrao = JSON.stringify(ler());
+      var salvo = null;
+      try { salvo = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+      if (salvo && salvo.padrao === padrao && salvo.valores) {
+        CAMPOS.forEach(function (k) { if (k in salvo.valores) form.elements[k].value = salvo.valores[k]; });
+      }
+
+      function montar() {
+        var v = ler();
+        try { localStorage.setItem(KEY, JSON.stringify({ padrao: padrao, valores: v })); } catch (e) { }
+
+        var antigo = document.querySelector('chat-ia-widget');
+        if (antigo) antigo.remove();
+        var w = document.createElement('chat-ia-widget');
+        w.setAttribute('agent-name', v.agent);
+        w.setAttribute('agent-title', v.agent === 'VIMBO' ? 'Sistema Vimbo' : 'Sistema Control');
+        w.setAttribute('user-cnpj', v.cnpj);
+        w.setAttribute('user-email', v.email);
+        w.setAttribute('user-name', v.nome);
+        w.setAttribute('api-url', v.api);
+        if (v.key) w.setAttribute('api-key', v.key);
+        w.setAttribute('accent-color', 'rgb(59, 141, 225)');
+        w.setAttribute('bg-color', 'rgb(255, 255, 255)');
+        w.setAttribute('body-bg-color', 'rgb(240, 244, 248)');
+        w.setAttribute('text-color', 'rgb(30, 41, 59)');
+        w.setAttribute('bubble-bot-bg', 'rgb(255, 255, 255)');
+        w.setAttribute('bubble-bot-color', 'rgb(30, 41, 59)');
+        w.setAttribute('bubble-user-bg', 'rgb(59, 141, 225)');
+        document.body.appendChild(w);
+        return w;
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (window.ARPA_ATENDIMENTO) { location.reload(); return; } // Bitrix já carregado com outra identidade
+        var w = montar();
+        setTimeout(function () { w.openChat(); }, 50);
+      });
+
+      // O Bitrix guarda o visitante em cookie; apaga para testar outra identidade do zero
+      document.getElementById('limpar').addEventListener('click', function () {
+        document.cookie.split(';').forEach(function (c) {
+          var nome = c.split('=')[0].trim();
+          if (/^(LIVECHAT|BX_|b24)/i.test(nome)) document.cookie = nome + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+        });
+        try { Object.keys(localStorage).forEach(function (k) { if (/bx|livechat|b24/i.test(k)) localStorage.removeItem(k); }); } catch (e) { }
+        location.reload();
+      });
+
+      montar();
+    })();
+  </script>
+</body>
+
+</html>

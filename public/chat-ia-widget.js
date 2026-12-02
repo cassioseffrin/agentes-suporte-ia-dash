@@ -257,6 +257,13 @@
       .msg-actions button:hover { color: ' + ac + '; background: rgba(' + textRgb + ', 0.06); }\
       .msg-actions button.active-up { color: #10b981; }\
       .msg-actions button.active-down { color: #ef4444; }\
+      .resolveu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: rgba(' + textRgb + ', 0.75); }\
+      .resolveu button { font: inherit; font-size: 12px; cursor: pointer; border-radius: 999px; padding: 3px 12px; border: 1px solid rgba(' + textRgb + ', 0.2); background: transparent; color: inherit; transition: background .2s, border-color .2s, color .2s; }\
+      .resolveu button:hover:not(:disabled) { border-color: ' + ac + '; color: ' + ac + '; }\
+      .resolveu button.nao { border-color: ' + ac + '; color: ' + ac + '; }\
+      .resolveu button.nao:hover:not(:disabled) { background: ' + ac + '; color: #fff; }\
+      .resolveu button:disabled { opacity: .6; cursor: default; }\
+      .resolveu .resolveu-erro { flex-basis: 100%; color: #ef4444; }\
       \
       /* Typing indicator */\
       .typing { display: flex; align-items: flex-end; gap: 8px; }\
@@ -361,6 +368,126 @@
       \
       .hidden { display: none !important; }\
     ';
+  }
+
+
+  /* ── Atendimento humano: Canal Aberto Bitrix24 (manuais/guia-widget-arpa.md) ──
+   * Um único widget Bitrix por página. O carregador só é injetado no primeiro "Não",
+   * já com a identidade (hash) e o cartão "Dados recebidos" (setCustomData) prontos.
+   * Os NAMEs do GRID são o contrato com o assistente do Bitrix: não renomear.
+   */
+  var bitrix = { widget: null, carregando: false, dados: null, pergunta: '', threadId: '', enviada: {} };
+
+  // Debug: tudo que é injetado no widget do Bitrix aparece no console com o prefixo [ChatIA → Bitrix]
+  function bitrixLog(titulo, dados, grid) {
+    try {
+      console.groupCollapsed('[ChatIA → Bitrix] ' + titulo);
+      if (grid) console.table(grid.map(function (g) { return { NAME: g.NAME, VALUE: g.VALUE, DISPLAY: g.DISPLAY }; }));
+      if (dados !== undefined) console.log(dados);
+      console.groupEnd();
+    } catch (e) { }
+  }
+
+  // O JSON que o Bitrix vai mandar de fato (custom_data do imopenlines.widget.dialog.get).
+  // Usa um interno do widget; se não existir, só avisa.
+  function bitrixLogEnviado(w) {
+    try {
+      var interno = w.__privateMethods__;
+      if (interno && typeof interno.getCustomData === 'function') {
+        bitrixLog('custom_data que o Bitrix vai enviar', JSON.parse(interno.getCustomData()));
+      }
+    } catch (e) { console.warn('[ChatIA → Bitrix] não foi possível ler o custom_data interno', e); }
+  }
+
+  function bitrixCustomData() {
+    var a = bitrix.dados;
+    var grid = [
+      { NAME: 'Sistema', VALUE: a.sistema, DISPLAY: 'LINE' },
+      { NAME: 'CNPJ', VALUE: a.cnpj, DISPLAY: 'LINE' },
+      { NAME: 'Usuário', VALUE: a.usuario, DISPLAY: 'LINE' },
+      { NAME: 'Nome', VALUE: a.nome, DISPLAY: 'LINE' },
+      { NAME: 'Entrada', VALUE: new Date().toLocaleString('pt-BR'), DISPLAY: 'LINE' },
+      { NAME: 'Assinatura', VALUE: a.assinatura, DISPLAY: 'LINE' }
+    ];
+    if (bitrix.pergunta) grid.push({ NAME: 'Pergunta', VALUE: bitrix.pergunta, DISPLAY: 'BLOCK' });
+    if (bitrix.threadId) grid.push({ NAME: 'Thread IA', VALUE: bitrix.threadId, DISPLAY: 'LINE' });
+    return [{ USER: { NAME: a.nome } }, { GRID: grid }];
+  }
+
+  // Envia a pergunta como mensagem do visitante, pelo mesmo evento que o botão "Enviar"
+  // do Bitrix usa (respeita o consentimento). Espera o usuário estar registrado e a caixa
+  // de texto montada; se não der, a pergunta já está no cartão para o atendente.
+  function bitrixEnviarPergunta() {
+    var texto = bitrix.pergunta;
+    var chave = bitrix.threadId + '|' + texto;
+    if (!texto || bitrix.enviada[chave]) return;
+    var tentativas = 0;
+    var timer = setInterval(function () {
+      tentativas++;
+      var w = bitrix.widget;
+      var u = null;
+      try { u = w && w.getUserData(); } catch (e) { }
+      var emitter = window.BX && BX.Event && BX.Event.EventEmitter;
+      var pronto = u && u.id > 0 && emitter && document.querySelector('.bx-im-textarea-input');
+      if (pronto) {
+        clearInterval(timer);
+        if (bitrix.enviada[chave]) return;
+        bitrix.enviada[chave] = true;
+        bitrixLog('pergunta enviada como mensagem (após ' + (tentativas * 0.5) + 's)', { text: texto, visitante: u });
+        try { emitter.emit('IM.Textarea:sendMessage', { text: texto }); }
+        catch (e) { console.warn('[ChatIA Widget] Bitrix: não foi possível enviar a pergunta', e); }
+      } else if (tentativas >= 60) {
+        clearInterval(timer);
+        console.warn('[ChatIA Widget] Bitrix: chat não ficou pronto; pergunta segue só no cartão.');
+      }
+    }, 500);
+  }
+
+  function abrirAtendimentoHumano(dados, pergunta, threadId) {
+    bitrix.dados = dados;
+    bitrix.pergunta = (pergunta || '').trim();
+    bitrix.threadId = threadId || '';
+    window.ARPA_ATENDIMENTO = dados;
+
+    if (bitrix.widget) {
+      // setCustomData do Bitrix concatena (não substitui): o cartão já foi definido no
+      // primeiro "Não"; as próximas perguntas seguem só como mensagem.
+      bitrixLog('widget já carregado: reabrindo, cartão mantido', { pergunta: bitrix.pergunta });
+      bitrix.widget.open();
+      bitrixEnviarPergunta();
+      return;
+    }
+    if (bitrix.carregando) return;
+    bitrix.carregando = true;
+
+    // Precisa ser registrado ANTES do carregador
+    window.addEventListener('onBitrixLiveChat', function (event) {
+      var w = event.detail.widget;
+      bitrix.widget = w;
+      var a = bitrix.dados;
+      var registro = { hash: a.hash, name: a.nome, lastName: '(' + a.sistema + ')' };
+      if (a.email) registro.email = a.email;
+      var custom = bitrixCustomData();
+      bitrixLog('dados do backend (/atendimento-humano)', a);
+      bitrixLog('setUserRegisterData', registro);
+      bitrixLog('setCustomData (cartão "Dados recebidos")', custom, custom[1].GRID);
+      w.setUserRegisterData(registro);
+      w.setCustomData(custom);
+      bitrixLogEnviado(w);
+      w.open();
+      bitrixEnviarPergunta();
+    }, { once: true });
+
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = dados.loaderUrl + '?' + (Date.now() / 60000 | 0);
+    s.onerror = function () { bitrix.carregando = false; console.error('[ChatIA Widget] Falha ao carregar o widget do Bitrix24'); };
+    var h = document.getElementsByTagName('script')[0];
+    if (h && h.parentNode) h.parentNode.insertBefore(s, h); else document.head.appendChild(s);
+  }
+
+  function fecharAtendimentoHumano() {
+    if (bitrix.widget) { try { bitrix.widget.close(); } catch (e) { } }
   }
 
 
@@ -1092,6 +1219,7 @@
       }
 
       bub.appendChild(meta);
+      if (!msg.isUser && !msg.isAuditor && !msg.isGreeting) bub.appendChild(this._buildResolveu(msg));
       row.appendChild(bub);
       return row;
     }
@@ -1425,6 +1553,7 @@
 
     _handleOpen() {
       this._open = true;
+      fecharAtendimentoHumano();
       var consent = false;
       try { consent = localStorage.getItem('ia_consent') === 'true'; } catch (e) { }
       if (!consent) {
@@ -1501,6 +1630,7 @@
           self._messages = [{
             text: 'Olá! Sou seu assistente virtual, como posso lhe ajudar?',
             isUser: false,
+            isGreeting: true,
             timestamp: new Date()
           }];
           self._connectUserEvents();
@@ -1848,6 +1978,7 @@
           var greeting = {
             text: 'Olá! Sou seu assistente virtual, como posso lhe ajudar?',
             isUser: false,
+            isGreeting: true,
             timestamp: msgs[0] && msgs[0].timestamp ? new Date(msgs[0].timestamp.getTime() - 1000) : new Date()
           };
           var existingRating = 0;
@@ -1928,6 +2059,100 @@
         if (r.ok) self._feedbackSent = true;
         self._render(false);
       }).catch(function () { self._render(false); });
+    }
+
+
+    /* ── "Resolveu sua dúvida?" → atendimento humano (Bitrix24) ───── */
+
+    _buildResolveu(msg) {
+      var self = this;
+      var box = document.createElement('div');
+      box.className = 'resolveu';
+      var replace = function () { box.replaceWith(self._buildResolveu(msg)); };
+
+      if (msg.resolvido === 'sim') {
+        box.textContent = 'Que bom que ajudou!';
+        return box;
+      }
+      if (msg.resolvido === 'nao') {
+        box.appendChild(document.createTextNode('Encaminhado ao atendimento humano.'));
+        var reabrir = document.createElement('button');
+        reabrir.textContent = 'Abrir atendimento';
+        reabrir.addEventListener('click', function () { self._handoffHumano(msg, replace); });
+        box.appendChild(reabrir);
+        return box;
+      }
+
+      var label = document.createElement('span');
+      label.textContent = 'Resolveu sua dúvida?';
+      var sim = document.createElement('button');
+      sim.className = 'sim';
+      sim.textContent = 'Sim';
+      var nao = document.createElement('button');
+      nao.className = 'nao';
+      nao.textContent = msg.handoffLoading ? 'Abrindo atendimento...' : 'Não, falar com um atendente';
+      sim.disabled = nao.disabled = !!msg.handoffLoading;
+      sim.addEventListener('click', function () { msg.resolvido = 'sim'; replace(); });
+      nao.addEventListener('click', function () { self._handoffHumano(msg, replace); });
+      box.appendChild(label);
+      box.appendChild(sim);
+      box.appendChild(nao);
+      if (msg.handoffErro) {
+        var err = document.createElement('div');
+        err.className = 'resolveu-erro';
+        err.textContent = msg.handoffErro;
+        box.appendChild(err);
+      }
+      return box;
+    }
+
+    // Pergunta do usuário que originou esta resposta (a mensagem do usuário imediatamente anterior)
+    _perguntaDe(msg) {
+      var idx = this._messages.indexOf(msg);
+      for (var i = (idx < 0 ? this._messages.length : idx) - 1; i >= 0; i--) {
+        if (this._messages[i].isUser) return this._messages[i].text || '';
+      }
+      return '';
+    }
+
+    _handoffHumano(msg, refresh) {
+      var self = this;
+      if (msg.handoffLoading) return;
+      if (!this.userCnpj || !this.userEmail) {
+        msg.handoffErro = 'Não foi possível identificar sua empresa para o atendimento humano.';
+        refresh();
+        return;
+      }
+      msg.handoffLoading = true;
+      msg.handoffErro = '';
+      refresh();
+
+      fetch(this.apiUrl + '/atendimento-humano', {
+        method: 'POST',
+        headers: this._headers(true),
+        body: JSON.stringify({
+          cnpj: this.userCnpj,
+          email: this.userEmail,
+          nome: this.userName,
+          agentName: this.agentName
+        })
+      })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (dados) {
+          msg.handoffLoading = false;
+          msg.resolvido = 'nao';
+          refresh();
+          // O painel da IA dá lugar ao chat do Bitrix, no mesmo canto da tela
+          self._open = false;
+          self._render();
+          abrirAtendimentoHumano(dados, self._perguntaDe(msg), self._threadId);
+        })
+        .catch(function (e) {
+          console.error('[ChatIA Widget] Erro ao abrir atendimento humano:', e);
+          msg.handoffLoading = false;
+          msg.handoffErro = 'Não foi possível abrir o atendimento agora. Tente novamente.';
+          refresh();
+        });
     }
 
 
