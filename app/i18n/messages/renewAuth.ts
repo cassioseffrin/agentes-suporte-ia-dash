@@ -72,6 +72,14 @@ export default defineMessages({
     fileGeneratedAt: "O arquivo será gerado em",
     winUser: "SeuUsuario",
     dragFromDesktop: "Arraste o arquivo da sua Área de Trabalho para a zona de upload acima.",
+    step5: "Renovação automática (master token) — opcional, uma vez por conta",
+    masterTokenIntro:
+      "Com o master token o servidor gera cookies novos sozinho quando a sessão expira, sem precisar repetir os passos acima. Faça o login uma vez:",
+    masterTokenEmail: "email@da-conta",
+    masterTokenUpload:
+      "Depois arraste o {file} desta pasta para a zona de upload acima. O servidor gera a sessão na hora e o cron mantém a conta renovada.",
+    masterTokenWarning:
+      "O master token equivale à senha da conta Google: não copie para a Área de Trabalho, não envie por chat/e-mail e não faça commit. Para revogar, troque a senha da conta Google.",
     alertTitle: "⚠️ Alerta!",
     renameWarning:
       "Esta operação vai modificar os tokens de autenticação e as pastas que armazenam cookies, bem como relacionamentos no banco de dados que apontam para este profile. Esta operação requer uma revisão completa e possivelmente manutenção no serviço que roda os agentes deste profile.",
@@ -149,6 +157,14 @@ export default defineMessages({
     fileGeneratedAt: "The file will be generated at",
     winUser: "YourUser",
     dragFromDesktop: "Drag the file from your Desktop to the upload area above.",
+    step5: "Automatic renewal (master token) — optional, once per account",
+    masterTokenIntro:
+      "With a master token the server mints fresh cookies on its own when the session expires, so you don't have to repeat the steps above. Sign in once:",
+    masterTokenEmail: "account@email",
+    masterTokenUpload:
+      "Then drag {file} from this folder to the upload area above. The server creates the session right away and the cron job keeps the account renewed.",
+    masterTokenWarning:
+      "The master token is as powerful as the Google account password: don't copy it to the Desktop, don't send it over chat/email and don't commit it. To revoke it, change the Google account password.",
     alertTitle: "⚠️ Warning!",
     renameWarning:
       "This operation will change the authentication tokens and the folders that store cookies, as well as database relationships pointing to this profile. It requires a full review and possibly maintenance of the service running this profile's agents.",
@@ -226,6 +242,14 @@ export default defineMessages({
     fileGeneratedAt: "El archivo se generará en",
     winUser: "TuUsuario",
     dragFromDesktop: "Arrastra el archivo desde tu Escritorio a la zona de carga de arriba.",
+    step5: "Renovación automática (master token) — opcional, una vez por cuenta",
+    masterTokenIntro:
+      "Con el master token el servidor genera cookies nuevas por sí solo cuando la sesión expira, sin repetir los pasos anteriores. Inicia sesión una vez:",
+    masterTokenEmail: "email@de-la-cuenta",
+    masterTokenUpload:
+      "Luego arrastra el {file} de esta carpeta a la zona de carga de arriba. El servidor genera la sesión al momento y el cron mantiene la cuenta renovada.",
+    masterTokenWarning:
+      "El master token equivale a la contraseña de la cuenta de Google: no lo copies al Escritorio, no lo envíes por chat/e-mail y no hagas commit. Para revocarlo, cambia la contraseña de la cuenta de Google.",
     alertTitle: "⚠️ ¡Alerta!",
     renameWarning:
       "Esta operación modificará los tokens de autenticación y las carpetas que almacenan cookies, así como las relaciones en la base de datos que apuntan a este profile. Requiere una revisión completa y posiblemente mantenimiento en el servicio que ejecuta los agentes de este profile.",
