@@ -85,6 +85,15 @@ export default defineMessages({
       "Esta operação vai modificar os tokens de autenticação e as pastas que armazenam cookies, bem como relacionamentos no banco de dados que apontam para este profile. Esta operação requer uma revisão completa e possivelmente manutenção no serviço que roda os agentes deste profile.",
     confirmQuestion: "Confirmar?",
     yes: "Sim",
+    deleteProfile: "Excluir Profile",
+    deleteTitle: "Excluir profile \"{name}\"",
+    deleteWarning:
+      "O profile deixa de ser renovado pelo cron e some desta lista. Os arquivos de sessão (storage_state.json / master_token.json) não são apagados: ficam arquivados no servidor em ~/.notebooklm/deleted_profiles/ e podem ser restaurados manualmente.",
+    deleteBlocked: "Não é possível excluir: {n} agente(s) ativo(s) ainda usam este profile. Mova-os para outro profile antes.",
+    deleteConfirmLabel: "Para confirmar, digite o nome do profile:",
+    deleteConfirmButton: "Excluir definitivamente",
+    deleting: "Excluindo...",
+    deleteError: "Erro ao excluir o profile.",
   },
   "en-US": {
     profileExists: "This profile already exists!",
@@ -170,6 +179,15 @@ export default defineMessages({
       "This operation will change the authentication tokens and the folders that store cookies, as well as database relationships pointing to this profile. It requires a full review and possibly maintenance of the service running this profile's agents.",
     confirmQuestion: "Confirm?",
     yes: "Yes",
+    deleteProfile: "Delete Profile",
+    deleteTitle: "Delete profile \"{name}\"",
+    deleteWarning:
+      "The profile will no longer be renewed by the cron and will disappear from this list. Session files (storage_state.json / master_token.json) are not erased: they are archived on the server in ~/.notebooklm/deleted_profiles/ and can be restored manually.",
+    deleteBlocked: "Cannot delete: {n} active agent(s) still use this profile. Move them to another profile first.",
+    deleteConfirmLabel: "To confirm, type the profile name:",
+    deleteConfirmButton: "Delete permanently",
+    deleting: "Deleting...",
+    deleteError: "Error deleting the profile.",
   },
   es: {
     profileExists: "¡Este profile ya existe!",
@@ -255,5 +273,14 @@ export default defineMessages({
       "Esta operación modificará los tokens de autenticación y las carpetas que almacenan cookies, así como las relaciones en la base de datos que apuntan a este profile. Requiere una revisión completa y posiblemente mantenimiento en el servicio que ejecuta los agentes de este profile.",
     confirmQuestion: "¿Confirmar?",
     yes: "Sí",
+    deleteProfile: "Eliminar Profile",
+    deleteTitle: "Eliminar profile \"{name}\"",
+    deleteWarning:
+      "El profile deja de ser renovado por el cron y desaparece de esta lista. Los archivos de sesión (storage_state.json / master_token.json) no se borran: quedan archivados en el servidor en ~/.notebooklm/deleted_profiles/ y pueden restaurarse manualmente.",
+    deleteBlocked: "No se puede eliminar: {n} agente(s) activo(s) todavía usan este profile. Muévalos a otro profile antes.",
+    deleteConfirmLabel: "Para confirmar, escriba el nombre del profile:",
+    deleteConfirmButton: "Eliminar definitivamente",
+    deleting: "Eliminando...",
+    deleteError: "Error al eliminar el profile.",
   },
 });

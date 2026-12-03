@@ -15,6 +15,7 @@ import {
   SmartToy as AgentIcon,
   ExpandMore as ExpandIcon,
   Edit as EditIcon,
+  DeleteOutline as DeleteIcon,
 } from "@mui/icons-material";
 import { useI18n } from "../../../i18n/I18nContext";
 
@@ -67,6 +68,12 @@ export default function RenovarAuthPage() {
   const [renamingName, setRenamingName] = useState("");
   const [renameLoading, setRenameLoading] = useState(false);
   const [showRenameWarning, setShowRenameWarning] = useState(false);
+
+  // Delete state (confirmação digitando o nome do profile)
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // Upload state per profile
   const [uploadStatus, setUploadStatus] = useState<Status>("idle");
@@ -182,6 +189,51 @@ export default function RenovarAuthPage() {
       alert(err.message || t("renewAuth.renameConnectionError"));
     } finally {
       setRenameLoading(false);
+    }
+  };
+
+  const openDeleteModal = () => {
+    setDeleteConfirmText("");
+    setDeleteError(null);
+    setShowDeleteModal(true);
+  };
+
+  const closeDeleteModal = () => {
+    if (deleteLoading) return;
+    setShowDeleteModal(false);
+    setDeleteConfirmText("");
+    setDeleteError(null);
+  };
+
+  const handleDeleteProfile = async () => {
+    if (!selectedProfile || deleteConfirmText !== selectedProfile) return;
+    const target = selectedProfile;
+    setDeleteLoading(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch(`${API}/deleteProfile`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${API_KEY}`,
+        },
+        body: JSON.stringify({ profile: target, confirm: deleteConfirmText }),
+      });
+      const data = await res.json().catch(() => ({}));
+      // 404 = profile só existia localmente (criado aqui, sem upload): basta removê-lo da lista
+      if (!res.ok && res.status !== 404) {
+        throw new Error(data.detail || t("renewAuth.deleteError"));
+      }
+      setShowDeleteModal(false);
+      setDeleteConfirmText("");
+      setProfiles((prev) => prev.filter((p) => p.profile !== target));
+      resetUpload();
+      setIsRenamingProfile(false);
+      setSelectedProfile(null); // dispara o refetch e seleciona o primeiro profile restante
+    } catch (err: unknown) {
+      setDeleteError(err instanceof Error ? err.message : t("renewAuth.deleteError"));
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -711,6 +763,30 @@ export default function RenovarAuthPage() {
                         }}
                       >
                         <EditIcon sx={{ fontSize: 14 }} />
+                      </button>
+                      <button
+                        onClick={openDeleteModal}
+                        title={t("renewAuth.deleteProfile")}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          color: "var(--text-muted)",
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          padding: 4,
+                          borderRadius: 4,
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = "var(--danger)";
+                          e.currentTarget.style.background = "var(--bg-hover)";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color = "var(--text-muted)";
+                          e.currentTarget.style.background = "none";
+                        }}
+                      >
+                        <DeleteIcon sx={{ fontSize: 16 }} />
                       </button>
                     </div>
                   )}
@@ -1454,6 +1530,133 @@ export default function RenovarAuthPage() {
           </div>
         </div>
       )}
+      {showDeleteModal && currentProfile && (() => {
+        const blocked = currentProfile.agents.length > 0;
+        const canDelete = !blocked && !deleteLoading && deleteConfirmText === currentProfile.profile;
+        return (
+          <div
+            onClick={closeDeleteModal}
+            style={{
+              position: "fixed",
+              inset: 0,
+              background: "rgba(0, 0, 0, 0.75)",
+              backdropFilter: "blur(4px)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 9999,
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                background: "var(--bg-card)",
+                border: "1px solid var(--danger)",
+                borderRadius: "var(--radius)",
+                padding: "24px 28px",
+                maxWidth: 500,
+                width: "90%",
+                boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4)",
+              }}
+            >
+              <h3 style={{ fontSize: 18, fontWeight: 700, color: "var(--danger)", marginBottom: 12, display: "flex", alignItems: "center", gap: 8 }}>
+                <DeleteIcon sx={{ fontSize: 20 }} />
+                {t("renewAuth.deleteTitle", { name: currentProfile.profile })}
+              </h3>
+              <p style={{ fontSize: 14, color: "var(--text-primary)", lineHeight: "1.6", marginBottom: 16 }}>
+                {t("renewAuth.deleteWarning")}
+              </p>
+
+              {blocked ? (
+                <div style={{ border: "1px solid var(--danger)", borderRadius: "var(--radius-sm)", padding: "12px 14px", color: "var(--danger)", fontSize: 13, lineHeight: 1.5, marginBottom: 20 }}>
+                  {t("renewAuth.deleteBlocked", { n: currentProfile.agents.length })}
+                  <div style={{ marginTop: 6, color: "var(--text-secondary)" }}>
+                    {currentProfile.agents.map((a) => a.title || a.name).join(", ")}
+                  </div>
+                </div>
+              ) : (
+                <div style={{ marginBottom: 20 }}>
+                  <label style={{ display: "block", fontSize: 13, color: "var(--text-secondary)", marginBottom: 8 }}>
+                    {t("renewAuth.deleteConfirmLabel")}{" "}
+                    <code style={{ fontFamily: "monospace", fontWeight: 700, color: "var(--text-primary)" }}>
+                      {currentProfile.profile}
+                    </code>
+                  </label>
+                  <input
+                    type="text"
+                    value={deleteConfirmText}
+                    onChange={(e) => setDeleteConfirmText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && canDelete) handleDeleteProfile();
+                      if (e.key === "Escape") closeDeleteModal();
+                    }}
+                    onPaste={(e) => e.preventDefault()}
+                    autoFocus
+                    autoComplete="off"
+                    spellCheck={false}
+                    disabled={deleteLoading}
+                    style={{
+                      width: "100%",
+                      padding: "8px 10px",
+                      borderRadius: "var(--radius-sm)",
+                      border: "1px solid var(--border)",
+                      background: "var(--bg-surface)",
+                      color: "var(--text-primary)",
+                      fontSize: 14,
+                      fontFamily: "monospace",
+                      outline: "none",
+                      boxSizing: "border-box",
+                    }}
+                  />
+                  {deleteError && (
+                    <div style={{ marginTop: 10, fontSize: 13, color: "var(--danger)" }}>{deleteError}</div>
+                  )}
+                </div>
+              )}
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}>
+                <button
+                  onClick={closeDeleteModal}
+                  disabled={deleteLoading}
+                  style={{
+                    padding: "8px 16px",
+                    borderRadius: "var(--radius-sm)",
+                    background: "transparent",
+                    border: "1px solid var(--border)",
+                    color: "var(--text-secondary)",
+                    cursor: deleteLoading ? "not-allowed" : "pointer",
+                    fontSize: 13,
+                    fontWeight: 600,
+                  }}
+                >
+                  {t("common.cancel")}
+                </button>
+                {!blocked && (
+                  <button
+                    onClick={handleDeleteProfile}
+                    disabled={!canDelete}
+                    style={{
+                      padding: "8px 20px",
+                      borderRadius: "var(--radius-sm)",
+                      background: "var(--danger)",
+                      border: "none",
+                      color: "white",
+                      cursor: canDelete ? "pointer" : "not-allowed",
+                      opacity: canDelete ? 1 : 0.45,
+                      fontSize: 13,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {deleteLoading ? t("renewAuth.deleting") : t("renewAuth.deleteConfirmButton")}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
