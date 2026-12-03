@@ -1194,13 +1194,13 @@ export default function RenovarAuthPage() {
                           <code style={terminalStyle}>
                             cd ~/dev/agentes-suporte-ia && source venv/bin/activate
                             <br />
-                            {t("renewAuth.firstTime")} pip install -U &quot;notebooklm-py[browser,cookies]&quot; && python -m playwright install chromium
+                            {t("renewAuth.firstTime")} pip install -U &quot;notebooklm-py[browser,cookies,headless]&quot; && python -m playwright install chromium
                           </code>
                         ) : (
                           <code style={terminalStyle}>
                             cd %USERPROFILE%\dev\agentes-suporte-ia && venv\Scripts\activate
                             <br />
-                            {t("renewAuth.firstTime")} pip install -U &quot;notebooklm-py[browser,cookies]&quot; && python -m playwright install chromium
+                            {t("renewAuth.firstTime")} pip install -U &quot;notebooklm-py[browser,cookies,headless]&quot; && python -m playwright install chromium
                           </code>
                         )}
                       </div>
@@ -1321,6 +1321,39 @@ export default function RenovarAuthPage() {
                         }}
                       >
                         {t("renewAuth.dragFromDesktop")}
+                      </p>
+                    </div>
+
+                    {/* Step 5 — master token (renovação automática no servidor) */}
+                    <div>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          color: "var(--text-primary)",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                        }}
+                      >
+                        <span style={stepNumberStyle}>5</span> {t("renewAuth.step5")}
+                      </div>
+                      <p style={{ margin: "4px 0 8px 30px", opacity: 0.8, lineHeight: 1.5 }}>
+                        {t("renewAuth.masterTokenIntro")}
+                      </p>
+                      <div style={{ marginLeft: 30 }}>
+                        <code style={terminalStyle}>
+                          {`notebooklm -p ${selectedProfile} login --master-token --account ${t("renewAuth.masterTokenEmail")}`}
+                          <br />
+                          {os === "mac"
+                            ? `open ~/.notebooklm/profiles/${selectedProfile}`
+                            : `explorer %USERPROFILE%\\.notebooklm\\profiles\\${selectedProfile}`}
+                        </code>
+                      </div>
+                      <p style={{ margin: "8px 0 4px 30px", fontSize: 12, opacity: 0.85, lineHeight: 1.5 }}>
+                        {tr("renewAuth.masterTokenUpload", { file: <code style={codeStyle}>master_token.json</code> })}
+                      </p>
+                      <p style={{ margin: "4px 0 0 30px", fontSize: 12, fontStyle: "italic", opacity: 0.8, lineHeight: 1.5 }}>
+                        {t("renewAuth.masterTokenWarning")}
                       </p>
                     </div>
                   </div>
