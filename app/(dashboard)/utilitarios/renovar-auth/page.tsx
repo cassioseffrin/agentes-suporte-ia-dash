@@ -37,6 +37,7 @@ interface ProfileAgent {
   id: string;
   name: string;
   title: string;
+  logo_base64?: string | null;
 }
 
 interface ProfileStatus {
@@ -821,7 +822,23 @@ export default function RenovarAuthPage() {
                         color: "var(--text-secondary)",
                       }}
                     >
-                      <AgentIcon sx={{ fontSize: 14, color: "var(--accent)" }} />
+                      {a.logo_base64 ? (
+                        <img
+                          src={a.logo_base64}
+                          alt={a.title}
+                          style={{
+                            width: 18,
+                            height: 18,
+                            objectFit: "contain",
+                            borderRadius: 4,
+                            background: "#fff",
+                            padding: 1,
+                            flexShrink: 0,
+                          }}
+                        />
+                      ) : (
+                        <AgentIcon sx={{ fontSize: 14, color: "var(--accent)" }} />
+                      )}
                       {a.title}
                       <span style={{ fontFamily: "monospace", fontSize: 10, color: "var(--text-muted)" }}>
                         {a.name}
