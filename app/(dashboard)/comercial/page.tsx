@@ -21,6 +21,8 @@ import { useNotification } from "../../context/NotificationContext";
 const API = process.env.NEXT_PUBLIC_API_URL || "https://assistant.arpasistemas.com.br";
 const API_KEY = process.env.NEXT_PUBLIC_BACKEND_API_KEY || "";
 
+const SINAL_KEYS = ["dor_relatada", "interesse_compra", "pedido_recurso_ausente"];
+
 type Status = "nova" | "em_atendimento" | "convertida" | "descartada";
 const STATUSES: Status[] = ["nova", "em_atendimento", "convertida", "descartada"];
 
@@ -40,6 +42,8 @@ interface Oportunidade {
   motivo: string | null;
   trecho: string | null;
   confianca: number | null;
+  /** dor_relatada | interesse_compra | pedido_recurso_ausente (null nas oportunidades antigas) */
+  sinal: string | null;
   status: Status;
   auditor_id: number | null;
   auditor_name: string | null;
@@ -389,6 +393,11 @@ function OpportunityCard({
         <span style={{ fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 999, background: `${color}22`, color, border: `1px solid ${color}55` }}>
           {t(`commercial.status.${op.status}` as TranslationKey)}
         </span>
+        {op.sinal && SINAL_KEYS.includes(op.sinal) && (
+          <span style={{ fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 999, background: "rgba(239,68,68,0.12)", color: "#fca5a5", border: "1px solid rgba(239,68,68,0.35)" }}>
+            {t(`commercial.signal.${op.sinal}` as TranslationKey)}
+          </span>
+        )}
         {conf != null && (
           <span style={{ fontSize: 11, color: "var(--text-muted)" }}>{t("commercial.confidence", { n: conf })}</span>
         )}
