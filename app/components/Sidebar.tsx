@@ -16,10 +16,11 @@ import {
   RateReview as FeedbackIcon,
   Science as TestIcon,
   MenuBook as DocsIcon,
+  TrendingUp as CommercialIcon,
 } from "@mui/icons-material";
 import { useState } from "react";
 import SupportAgentIcon from "@mui/icons-material/SupportAgent";
-import { useAuditor } from "../context/AuditorContext";
+import { useAuditor, podeVerComercial } from "../context/AuditorContext";
 import { useI18n, type TranslationKey } from "../i18n/I18nContext";
 import { useNotification } from "../context/NotificationContext";
 import { Tooltip, IconButton, keyframes } from "@mui/material";
@@ -40,6 +41,8 @@ interface NavItem {
   icon: any;
   customClass?: string;
   badge?: TranslationKey;
+  /** Contador dinâmico exibido no lugar do badge (ex.: oportunidades não vistas). */
+  counter?: number;
   badgeClass?: string;
 }
 
@@ -47,6 +50,12 @@ interface NavGroup {
   label: TranslationKey;
   items: NavItem[];
 }
+
+/** Grupo exibido só para auditores com perfil comercial/admin. */
+const commercialGroup = (counter: number): NavGroup => ({
+  label: "sidebar.groupCommercial",
+  items: [{ label: "sidebar.navCommercial", href: "/comercial", icon: CommercialIcon, counter }],
+});
 
 const navGroups: NavGroup[] = [
   {
@@ -102,7 +111,11 @@ export default function Sidebar() {
     setPlaybackSpeed,
     ttsInteractionRequired,
     setTtsInteractionRequired,
+    unseenOpportunities,
   } = useNotification();
+  const groups = podeVerComercial(auditor)
+    ? [navGroups[0], commercialGroup(unseenOpportunities), ...navGroups.slice(1)]
+    : navGroups;
 
   const handleLogout = () => {
     logout();
@@ -332,7 +345,7 @@ export default function Sidebar() {
 
       {/* Nav */}
       <nav style={{ flex: 1, padding: "8px 12px", overflowY: "auto" }}>
-        {navGroups.map((group) => (
+        {groups.map((group) => (
           <div key={group.label} style={{ marginBottom: 24 }}>
             <div
               style={{
@@ -361,6 +374,14 @@ export default function Sidebar() {
                     <Icon sx={{ fontSize: 18 }} />
                   </div>
                   <span className="nav-item-text">{t(item.label)}</span>
+                  {!!item.counter && (
+                    <span
+                      className="nav-item-badge"
+                      style={{ background: "var(--accent)", color: "#fff", minWidth: 20, textAlign: "center" }}
+                    >
+                      {item.counter > 99 ? "99+" : item.counter}
+                    </span>
+                  )}
                   {item.badge && (
                     <span className={`nav-item-badge ${item.badgeClass || ""}`}>
                       {t(item.badge)}

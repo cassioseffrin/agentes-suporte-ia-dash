@@ -9,6 +9,15 @@ export interface Auditor {
   nickname: string | null;
   icon_svg: string | null;
   email: string | null;
+  /** suporte | comercial | admin — sessões antigas (antes do campo existir) não o têm */
+  perfil?: string | null;
+}
+
+/** Perfis com acesso ao menu Comercial. */
+export const PERFIS_COMERCIAL = ["comercial", "admin"];
+
+export function podeVerComercial(a: Auditor | null): boolean {
+  return !!a && PERFIS_COMERCIAL.includes(a.perfil || "");
 }
 
 interface AuditorContextValue {

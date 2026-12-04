@@ -1,11 +1,11 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from "react";
+import React, { createContext, useCallback, useContext, useState, useEffect, useRef, ReactNode } from "react";
 import { Snackbar, Box, Typography, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import SupportAgentIcon from "@mui/icons-material/SupportAgent";
 import axios from "axios";
-import { useAuditor } from "./AuditorContext";
+import { useAuditor, podeVerComercial } from "./AuditorContext";
 import { useI18n, translate, type Locale } from "../i18n/I18nContext";
 
 const BASE_API_URL =
@@ -24,6 +24,17 @@ interface NotificationContextValue {
   ttsInteractionRequired: boolean;
   setTtsInteractionRequired: (required: boolean) => void;
   lastThreadUpdate: { threadId: string; timestamp: number } | null;
+  /** Assina os eventos SSE de oportunidade comercial (new_opportunity / opportunity_updated). Retorna o unsubscribe. */
+  subscribeOpportunities: (cb: (ev: OpportunityEvent) => void) => () => void;
+  /** Oportunidades novas recebidas desde a última visita à página Comercial (badge do menu). */
+  unseenOpportunities: number;
+  clearUnseenOpportunities: () => void;
+}
+
+export interface OpportunityEvent {
+  type: "new_opportunity" | "opportunity_updated";
+  oportunidade: Record<string, unknown>;
+  timestamp: number;
 }
 
 const NotificationContext = createContext<NotificationContextValue>({
@@ -36,6 +47,9 @@ const NotificationContext = createContext<NotificationContextValue>({
   ttsInteractionRequired: false,
   setTtsInteractionRequired: () => { },
   lastThreadUpdate: null,
+  subscribeOpportunities: () => () => { },
+  unseenOpportunities: 0,
+  clearUnseenOpportunities: () => { },
 });
 
 interface ToastState {
@@ -58,6 +72,20 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const [playbackSpeed, setPlaybackSpeedState] = useState<number>(1.25);
   const [ttsInteractionRequired, setTtsInteractionRequired] = useState<boolean>(false);
   const [lastThreadUpdate, setLastThreadUpdate] = useState<{ threadId: string; timestamp: number } | null>(null);
+  const opportunityListenersRef = useRef<Set<(ev: OpportunityEvent) => void>>(new Set());
+  const subscribeOpportunities = useCallback((cb: (ev: OpportunityEvent) => void) => {
+    opportunityListenersRef.current.add(cb);
+    return () => {
+      opportunityListenersRef.current.delete(cb);
+    };
+  }, []);
+  const [unseenOpportunities, setUnseenOpportunities] = useState(0);
+  const clearUnseenOpportunities = useCallback(() => setUnseenOpportunities(0), []);
+  // Ref para o listener SSE saber se o auditor logado é do comercial
+  const isComercialRef = useRef(false);
+  useEffect(() => {
+    isComercialRef.current = podeVerComercial(auditor);
+  }, [auditor]);
   const [toast, setToast] = useState<ToastState>({
     open: false,
     clientName: "",
@@ -319,6 +347,26 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         }
       });
 
+      const handleOpportunity = (type: OpportunityEvent["type"]) => (e: MessageEvent) => {
+        try {
+          const data = JSON.parse(e.data);
+          if (!data.oportunidade) return;
+          const ev: OpportunityEvent = { type, oportunidade: data.oportunidade, timestamp: Date.now() };
+          opportunityListenersRef.current.forEach((cb) => cb(ev));
+          if (type === "new_opportunity" && isComercialRef.current) {
+            setUnseenOpportunities((n) => n + 1);
+            const lang = localeRef.current;
+            enqueueTts(translate(lang, "commercial.ttsNewOpportunity", {
+              product: String(data.oportunidade.produto_nome || data.oportunidade.produto_id || ""),
+            }));
+          }
+        } catch (err) {
+          console.error(`[SSE] Erro ao processar evento ${type}:`, err);
+        }
+      };
+      es.addEventListener("new_opportunity", handleOpportunity("new_opportunity"));
+      es.addEventListener("opportunity_updated", handleOpportunity("opportunity_updated"));
+
       es.onerror = (err) => {
         console.error("[NotificationProvider] Erro/desconexão no EventSource de /admin/events:", err);
       };
@@ -396,6 +444,9 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         ttsInteractionRequired,
         setTtsInteractionRequired,
         lastThreadUpdate,
+        subscribeOpportunities,
+        unseenOpportunities,
+        clearUnseenOpportunities,
       }}
     >
       {children}

@@ -11,6 +11,7 @@ import chatAudit from "./chatAudit";
 import chat from "./chat";
 import agents from "./agents";
 import renewAuth from "./renewAuth";
+import commercial from "./commercial";
 
 /** Namespaces registrados. Para adicionar uma tela: crie o arquivo e registre aqui. */
 const namespaces = {
@@ -27,6 +28,7 @@ const namespaces = {
   chat,
   agents,
   renewAuth,
+  commercial,
 };
 
 type Namespaces = typeof namespaces;
