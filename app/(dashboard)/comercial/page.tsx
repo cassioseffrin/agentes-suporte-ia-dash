@@ -86,7 +86,7 @@ export default function ComercialPage() {
   const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [statusFilter, setStatusFilter] = useState<Status | "">("");
+  const [statusFilter, setStatusFilter] = useState<Status | "">("nova");
   const [search, setSearch] = useState("");
   const [highlight, setHighlight] = useState<Set<number>>(new Set());
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -242,8 +242,9 @@ export default function ComercialPage() {
 
       {/* Status tabs com contagem */}
       <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
-        {([["", t("commercial.all"), totalAll, "var(--accent)"] as const,
+        {([
           ...STATUSES.map((s) => [s, t(`commercial.status.${s}` as TranslationKey), contagem[s] || 0, STATUS_COLOR[s]] as const),
+          ["", t("commercial.all"), totalAll, "var(--accent)"] as const,
         ]).map(([key, label, count, color]) => {
           const active = statusFilter === key;
           return (
