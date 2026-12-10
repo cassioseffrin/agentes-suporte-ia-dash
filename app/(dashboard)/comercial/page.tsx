@@ -17,6 +17,7 @@ import {
 import { useI18n, type TranslationKey } from "../../i18n/I18nContext";
 import { useAuditor, podeVerComercial } from "../../context/AuditorContext";
 import { useNotification } from "../../context/NotificationContext";
+import OpportunityNotes from "../../components/OpportunityNotes";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "https://assistant.arpasistemas.com.br";
 const API_KEY = process.env.NEXT_PUBLIC_BACKEND_API_KEY || "";
@@ -55,6 +56,10 @@ interface Oportunidade {
   user_email: string | null;
   razao_social: string | null;
   agent_title: string | null;
+  /** Notas do vendedor em Markdown */
+  notas: string | null;
+  notas_updated_at: string | null;
+  notas_auditor_name: string | null;
 }
 
 interface ListResponse {
@@ -311,6 +316,7 @@ export default function ComercialPage() {
               highlighted={highlight.has(op.id)}
               busy={busyId === op.id}
               onStatus={(s) => updateStatus(op, s)}
+              onNotesSaved={(saved) => setItems((prev) => prev.map((i) => (i.id === saved.id ? { ...i, ...saved } : i)))}
               t={t}
               formatDateTime={formatDateTime}
             />
@@ -346,12 +352,13 @@ function PageButton({ disabled, onClick, children }: { disabled: boolean; onClic
 }
 
 function OpportunityCard({
-  op, highlighted, busy, onStatus, t, formatDateTime,
+  op, highlighted, busy, onStatus, onNotesSaved, t, formatDateTime,
 }: {
   op: Oportunidade;
   highlighted: boolean;
   busy: boolean;
   onStatus: (s: Status) => void;
+  onNotesSaved: (op: Oportunidade) => void;
   t: I18n["t"];
   formatDateTime: I18n["formatDateTime"];
 }) {
@@ -359,6 +366,11 @@ function OpportunityCard({
   const cliente = op.razao_social || op.user_name || op.user_email || "—";
   const owner = op.auditor_nickname || op.auditor_name;
   const conf = op.confianca != null ? Math.round(op.confianca * 100) : null;
+  const notesMeta = op.notas_updated_at
+    ? op.notas_auditor_name
+      ? t("commercial.notes.updatedBy", { name: op.notas_auditor_name, when: timeAgo(op.notas_updated_at, t) })
+      : t("commercial.notes.updated", { when: timeAgo(op.notas_updated_at, t) })
+    : "";
 
   const actions: { status: Status; label: string; color: string }[] =
     op.status === "nova"
@@ -447,6 +459,14 @@ function OpportunityCard({
           <span><strong style={{ color: "var(--text-primary)" }}>{t("commercial.reason")}:</strong> {op.motivo}</span>
         </div>
       )}
+
+      {/* Notas do vendedor (Markdown) */}
+      <OpportunityNotes
+        oportunidadeId={op.id}
+        notas={op.notas}
+        meta={notesMeta}
+        onSaved={(saved) => onNotesSaved(saved as unknown as Oportunidade)}
+      />
 
       {/* Ações */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>

@@ -63,11 +63,6 @@ export default function OpportunityNotes({ oportunidadeId, notas, meta, onSaved 
   const [error, setError] = useState("");
   const taRef = useRef<HTMLTextAreaElement>(null);
 
-  // Fora da edição, acompanha as notas que chegam pelo SSE (outros vendedores)
-  useEffect(() => {
-    if (!editing) setDraft(notas || "");
-  }, [notas, editing]);
-
   useEffect(() => {
     if (editing && tab === "write") taRef.current?.focus();
   }, [editing, tab]);
